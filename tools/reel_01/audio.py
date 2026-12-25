@@ -48,9 +48,9 @@ put(S[7]+.03,ding())
 wf.write('fx.wav',SR,np.stack([fx[:n]]*2,1))
 V=sys.argv[1] if len(sys.argv)>1 else None
 if V: # 声の下に曲を約15dB小さく敷き、声の間はさらに下げる
-    fc="[1:a]volume=-9dB,aformat=channel_layouts=stereo[b];[0:a]aformat=sample_rates=44100:channel_layouts=stereo,apad,asplit[v1][v2];[b][v2]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=300[bd];[v1][bd][2:a]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.89[a]"
+    fc="[1:a]volume=-3dB,aformat=channel_layouts=stereo[b];[0:a]aformat=sample_rates=44100:channel_layouts=stereo,apad,asplit[v1][v2];[b][v2]sidechaincompress=threshold=0.03:ratio=2.5:attack=20:release=300[bd];[v1][bd][2:a]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.8:level=false[a]"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',V,'-i','bgm.wav','-i','fx.wav','-filter_complex',fc,'-map','[a]','-t',str(T),'mix.wav'],check=True)
 else:
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i','bgm.wav','-i','fx.wav','-filter_complex','[0:a]volume=-5dB[b];[b][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.89[a]','-map','[a]','-t',str(T),'mix.wav'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i','bgm.wav','-i','fx.wav','-filter_complex','[0:a]volume=-5dB[b];[b][1:a]amix=inputs=2:normalize=0,alimiter=limit=0.8:level=false[a]','-map','[a]','-t',str(T),'mix.wav'],check=True)
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i','pic.mp4','-i','mix.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-t',str(T),'-movflags','+faststart','out.mp4'],check=True)
 print('長さ',T,'小節',NB,'1小節',round(BAR,2),'秒 テンポ',round(240/BAR))

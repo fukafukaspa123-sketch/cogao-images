@@ -76,8 +76,8 @@ grp=rd(I+'lp3/grp4.webp')[330:1068]; mb=rd(I+'lp2/mirror_before.webp')[:, 110:70
 SC=[(D[0],prnt(grp,780,630,-2.2,True),'1'),(D[1],prnt(mb[int(mb.shape[0]*.14):int(mb.shape[0]*.94)],740,640,2),'2'),(D[2],Clip('05',.6,1.3,-183,-560),'3'),
 (D[3]*.5,ring(soft(still(jaw,1.7,-90,-578,505,782,1,1.04),1707),505,793),'4'),(D[3]*.5,ring(soft(still(jaw,2.05,-215,-888,502,752,1,1.04),1867),502,765),'4'),
 (D[4],anat,'5'),
-(D[5]*.5,soft(still(fb,2.0,-528,-626,540,800,1,1.04),1678),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,-500),'6b'),
-(D[6]*.4,Clip('06',.8,1.3,-176,-560),'7'),(D[6]*.6,pan(fm[:int(fm.shape[0]*.84)],430,655,630,-1.6),'7b'),
+(D[5]*.67,soft(still(fb,2.0,-528,-626,540,800,1,1.04),1678),'6'),(D[5]*.33,Clip('12',.8,1.3,-325,-500),'6b'),
+(D[6]*.33,Clip('06',.8,1.3,-176,-560),'7'),(D[6]*.67,pan(fm[:int(fm.shape[0]*.84)],430,655,630,-1.6),'7b'),
 (D[7],lab(Clip('55',0,1.02,-10,-10,.8)),'8'),(D[8]*.42,Clip('08',1.55,1.3,-176,-575),'9'),(D[8]*.58,soft(still(mg,1.5,-6,22,540,700,1,1.04),1822,.12),'9')]
 T=sum(s[0] for s in SC); sheet='sheet' in sys.argv
 out=None if sheet else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-movflags','+faststart','pic.mp4'],stdin=subprocess.PIPE)
@@ -86,7 +86,8 @@ for i,(d,fn,k) in enumerate(SC):
     a0=round(t0*FPS);a1=round((t0+d)*FPS);n=a1-a0; pick=[int(n*.12),int(n*.6)] if sheet else range(n)
     for j in pick:
         t=j/FPS; f=fn(j/n,t).copy()
-        if k!=prev and k!='8': a=min(1,t/.14); put(f,k,a,(1-a)*26)
+        if k in('6b','7b') and prev==k[0]: put(f,prev); put(f,k,min(1,t/.14),0)  # 箱は出したまま、変わる所だけ重ねる
+        elif k=='1' and t<.0001 or k!=prev and k not in '18': a=min(1,t/.14) if k!='1' else 1; put(f,k,a,(1-a)*26)
         else: put(f,k)
         if k in '128': put(f,'tag')
         if sheet: q=cv2.resize(f,(270,480),interpolation=3); cv2.putText(q,f'{i+1} {t0+t:.1f}',(4,475),0,.6,(0,0,255),2); th.append(q)

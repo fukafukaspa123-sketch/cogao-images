@@ -43,8 +43,8 @@ def idea(): # 前の広告の冒頭と同じ、高い2音の「ピンポン」
         t=np.arange(int(.7*SR))/SR; y=(np.sin(2*np.pi*fq*t)+.35*np.sin(4*np.pi*fq*t)+.15*np.sin(6*np.pi*fq*t))*np.exp(-t*6)*np.minimum(1,t/.004); i=int(st*SR); o[i:i+len(t)]+=(y*.32).astype(np.float32)
     return o
 put(0,idea())
-for i in (1,2,3,4,5,6,8): put(S[i]+.02,pop())
-put(S[6]+D[6]*.4+.02,pop()); put(S[7]+.03,ding())
+for i in (3,4): put(S[i]+.02,pop())  # 見る人に動いてもらう所と答えの所だけ（全部に付けると声の出だしに重なる）
+put(S[7]+.03,ding())
 wf.write('fx.wav',SR,np.stack([fx[:n]]*2,1))
 V=sys.argv[1] if len(sys.argv)>1 else None
 if V: # 声の下に曲を約15dB小さく敷き、声の間はさらに下げる

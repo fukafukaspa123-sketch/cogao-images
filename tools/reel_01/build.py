@@ -5,7 +5,7 @@ rd=lambda p:cv2.imread(p) if p.isascii() else cv2.imdecode(np.fromfile(p,np.uint
 def png(k):
     o=cv2.imread(f'o_{k}.png',-1); ys,xs=np.where(o[...,3]>0); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
     return o[y0:y1,x0:x1],x0,y0
-O={k:png(k) for k in ['tag']+list('123456789')}
+O={k:png(k) for k in ['tag']+list('123456789')+['6b','7b']}
 def put(f,k,a=1.,dy=0):
     o,x,y=O[k]; y+=int(dy); h,w=o.shape[:2]; r=f[y:y+h,x:x+w]; al=(o[...,3:4].astype(np.uint16)*int(a*255))//255
     r[:]=((r.astype(np.uint16)*(255-al)+o[...,:3].astype(np.uint16)*al)//255).astype(np.uint8)
@@ -37,6 +37,13 @@ def prnt(im,w,cy,rot,flash=False,drop=True):
         return a
     return f
 jaw=cv2.imread('jaw.png')
+def pan(im,ww,w,cy,rot):
+    base=[None]
+    def f(p,t):
+        e=np.clip((t-.45)/1.5,0,1); e=e*e*(3-2*e); x=e*(im.shape[1]-ww)
+        q=cv2.warpAffine(im,np.float32([[1,0,-x],[0,1,0]]),(ww,im.shape[0]),flags=1)
+        return prnt(q,w,cy,rot)(p,t)
+    return f
 def ring(base,x,y):
     def f(p,t):
         a=base(p,t); z=1+.06*p
@@ -47,19 +54,24 @@ def ring(base,x,y):
                 o=a.copy(); cv2.circle(o,(X,Y),int(46+95*u),(255,255,255),9,cv2.LINE_AA); a=cv2.addWeighted(o,1-u,a,u,0)
         return a
     return f
-an=rd(I+'lp3/anat.webp')[:, :392]; g=cv2.cvtColor(cv2.cvtColor(an,6),8)
+an=rd(I+'lp3/anat.webp')[:, :412]; g=cv2.cvtColor(cv2.cvtColor(an,6),8)
 def anat(p,t):
     k=np.clip((t-.25)/.5,0,1); im=cv2.addWeighted(an,k,g,1-k,0); im=np.minimum(im,255)
     if t>.75: # 色が付いた所を軽く明滅
         hs=cv2.cvtColor(an,40); mk=((hs[...,1]>60)&(hs[...,0]>15)&(hs[...,0]<35)).astype(np.float32); mk=cv2.GaussianBlur(mk,(0,0),2)[...,None]*(.16+.16*np.sin((t-.75)*7))
         im=(im*(1-mk)+np.array([20,140,215])*mk).astype(np.uint8)
     c=np.full((H,W,3),255,np.uint8); s=2.35*(1+.04*p); return cv2.warpAffine(im,np.float32([[s,0,540-196*s],[0,s,1000-215*s]]),(W,H),dst=c,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_TRANSPARENT)
+def lab(c):
+    m=np.zeros((H,W),np.float32); cv2.ellipse(m,(560,1130),(150,130),0,0,360,1,-1); m=cv2.GaussianBlur(m,(0,0),25)[...,None]
+    def f(p,t): a=c(p,t); return (a*(1-m)+cv2.GaussianBlur(a,(0,0),14)*m).astype(np.uint8)
+    return f
 grp=rd(I+'lp3/grp4.webp')[330:1068]; mb=rd(I+'lp2/mirror_before.webp')[:, 110:700]; fm=rd(I+'lp3/f_mirror.webp')[40:, :560]; fb=rd(I+'lp3/fvB.webp'); mg=rd(I+'lp3/fv_model_g.webp')
 SC=[(D[0],prnt(grp,935,925,-2.2,True),'1'),(D[1],prnt(mb,930,975,2),'2'),(D[2],Clip('05',.6,1.2,-130,0),'3'),
-(D[3],ring(still(jaw,1.43,0,0,540,960,1,1.06),505,1140),'4'),(D[4],anat,'5'),
-(D[5]*.5,still(fb,1.75,-395,-95,540,1000,1,1.05),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,0),'6'),
-(D[6]*.45,Clip('06',.8,1.75,-555,-470),'7'),(D[6]*.55,prnt(fm,935,975,-1.6),'7'),
-(D[7],Clip('55',0,1.02,-10,-10,.8),'8'),(D[8],still(mg,1.62,-20,-22,540,900,1,1.04),'9')]
+(D[3]*.5,ring(still(jaw,1.43,0,0,540,960,1,1.06),505,1140),'4'),(D[3]*.5,ring(still(jaw,2.2,-270,-520,500,1230,1,1.05),500,1240),'4'),
+(D[4],anat,'5'),
+(D[5]*.5,still(fb,1.75,-395,-95,540,1000,1,1.05),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,0),'6b'),
+(D[6]*.45,Clip('06',.8,1.25,-150,-20),'7'),(D[6]*.55,pan(fm,430,900,1010,-1.6),'7b'),
+(D[7],lab(Clip('55',0,1.02,-10,-10,.8)),'8'),(D[8]*.42,Clip('08',1.55,1.25,-150,-20),'9'),(D[8]*.58,still(mg,1.4,30,440,540,900,1,1.04),'9')]
 T=sum(s[0] for s in SC); sheet='sheet' in sys.argv
 out=None if sheet else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-movflags','+faststart','pic.mp4'],stdin=subprocess.PIPE)
 t0=0;prev=None;th=[]

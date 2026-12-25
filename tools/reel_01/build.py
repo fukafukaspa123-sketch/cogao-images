@@ -60,18 +60,18 @@ def anat(p,t):
     if t>.75: # 色が付いた所を軽く明滅
         hs=cv2.cvtColor(an,40); mk=((hs[...,1]>60)&(hs[...,0]>15)&(hs[...,0]<35)).astype(np.float32); mk=cv2.GaussianBlur(mk,(0,0),2)[...,None]*(.16+.16*np.sin((t-.75)*7))
         im=(im*(1-mk)+np.array([20,140,215])*mk).astype(np.uint8)
-    c=np.full((H,W,3),255,np.uint8); s=2.2*(1+.04*p); r=cv2.warpAffine(im,np.float32([[s,0,540-196*s],[0,s,830-215*s]]),(W,H),dst=c,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_TRANSPARENT); r[1330:]=255; return r
+    c=np.full((H,W,3),255,np.uint8); s=1.95*(1+.03*p); r=cv2.warpAffine(im,np.float32([[s,0,540-196*s],[0,s,759-215*s]]),(W,H),dst=c,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_TRANSPARENT); r[1225:]=255; return r
 def lab(c):
     m=np.zeros((H,W),np.float32); cv2.ellipse(m,(560,1130),(150,130),0,0,360,1,-1); m=cv2.GaussianBlur(m,(0,0),25)[...,None]
     def f(p,t): a=c(p,t); return (a*(1-m)+cv2.GaussianBlur(a,(0,0),14)*m).astype(np.uint8)
     return f
 grp=rd(I+'lp3/grp4.webp')[330:1068]; mb=rd(I+'lp2/mirror_before.webp')[:, 110:700]; fm=rd(I+'lp3/f_mirror.webp')[40:, :560]; fb=rd(I+'lp3/fvB.webp'); mg=rd(I+'lp3/fv_model_g.webp')
-SC=[(D[0],prnt(grp,935,830,-2.2,True),'1'),(D[1],prnt(mb,870,800,2),'2'),(D[2],Clip('05',.6,1.2,-130,-240),'3'),
-(D[3]*.5,ring(still(jaw,1.6,-60,-230,540,960,1,1.05),505,1045),'4'),(D[3]*.5,ring(still(jaw,2.2,-270,-768,500,960,1,1.05),500,992),'4'),
+SC=[(D[0],prnt(grp,935,745,-2.2,True),'1'),(D[1],prnt(mb,800,730,2),'2'),(D[2],Clip('05',.6,1.24,-150,-375),'3'),
+(D[3]*.5,ring(still(jaw,1.85,-143,-560,505,914,1,1.04),505,918),'4'),(D[3]*.5,ring(still(jaw,2.2,-270,-885,500,877,1,1.05),500,877),'4'),
 (D[4],anat,'5'),
-(D[5]*.5,still(fb,2.1,-581,-472,540,900,1,1.04),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,-230),'6b'),
-(D[6]*.4,Clip('06',.8,1.25,-150,-270),'7'),(D[6]*.6,pan(fm,430,800,780,-1.6),'7b'),
-(D[7],lab(Clip('55',0,1.02,-10,-10,.8)),'8'),(D[8]*.42,Clip('08',1.55,1.25,-150,-280),'9'),(D[8]*.58,still(mg,1.65,-61,70,540,800,1,1.04),'9')]
+(D[5]*.5,still(fb,2.2,-635,-612,540,900,1,1.04),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,-340),'6b'),
+(D[6]*.4,Clip('06',.8,1.27,-160,-395),'7'),(D[6]*.6,pan(fm,430,700,728,-1.6),'7b'),
+(D[7],lab(Clip('55',0,1.02,-10,-10,.8)),'8'),(D[8]*.42,Clip('08',1.55,1.27,-160,-405),'9'),(D[8]*.58,still(mg,1.65,-61,70,540,800,1,1.04),'9')]
 T=sum(s[0] for s in SC); sheet='sheet' in sys.argv
 out=None if sheet else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-movflags','+faststart','pic.mp4'],stdin=subprocess.PIPE)
 t0=0;prev=None;th=[]

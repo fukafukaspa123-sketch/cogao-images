@@ -66,11 +66,11 @@ def lab(c):
     def f(p,t): a=c(p,t); return (a*(1-m)+cv2.GaussianBlur(a,(0,0),14)*m).astype(np.uint8)
     return f
 grp=rd(I+'lp3/grp4.webp')[330:1068]; mb=rd(I+'lp2/mirror_before.webp')[:, 110:700]; fm=rd(I+'lp3/f_mirror.webp')[40:, :560]; fb=rd(I+'lp3/fvB.webp'); mg=rd(I+'lp3/fv_model_g.webp')
-SC=[(D[0],prnt(grp,935,925,-2.2,True),'1'),(D[1],prnt(mb,930,975,2),'2'),(D[2],Clip('05',.6,1.2,-130,0),'3'),
+SC=[(D[0],prnt(grp,935,1055,-2.2,True),'1'),(D[1],prnt(mb,930,1110,2),'2'),(D[2],Clip('05',.6,1.2,-130,0),'3'),
 (D[3]*.5,ring(still(jaw,1.43,0,0,540,960,1,1.06),505,1140),'4'),(D[3]*.5,ring(still(jaw,2.2,-270,-520,500,1230,1,1.05),500,1240),'4'),
 (D[4],anat,'5'),
 (D[5]*.5,still(fb,1.75,-395,-95,540,1000,1,1.05),'6'),(D[5]*.5,Clip('12',.8,1.3,-325,0),'6b'),
-(D[6]*.45,Clip('06',.8,1.25,-150,-20),'7'),(D[6]*.55,pan(fm,430,900,1010,-1.6),'7b'),
+(D[6]*.4,Clip('06',.8,1.25,-150,-20),'7'),(D[6]*.6,pan(fm,430,900,1130,-1.6),'7b'),
 (D[7],lab(Clip('55',0,1.02,-10,-10,.8)),'8'),(D[8]*.42,Clip('08',1.55,1.25,-150,-20),'9'),(D[8]*.58,still(mg,1.4,30,440,540,900,1,1.04),'9')]
 T=sum(s[0] for s in SC); sheet='sheet' in sys.argv
 out=None if sheet else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','17','-movflags','+faststart','pic.mp4'],stdin=subprocess.PIPE)
@@ -79,7 +79,7 @@ for i,(d,fn,k) in enumerate(SC):
     a0=round(t0*FPS);a1=round((t0+d)*FPS);n=a1-a0; pick=[int(n*.12),int(n*.6)] if sheet else range(n)
     for j in pick:
         t=j/FPS; f=fn(j/n,t).copy()
-        if k!=prev: a=min(1,t/.14); put(f,k,a,(1-a)*26)
+        if k!=prev and k!='8': a=min(1,t/.14); put(f,k,a,(1-a)*26)
         else: put(f,k)
         put(f,'tag')
         if sheet: q=cv2.resize(f,(270,480),interpolation=3); cv2.putText(q,f'{i+1} {t0+t:.1f}',(4,475),0,.6,(0,0,255),2); th.append(q)

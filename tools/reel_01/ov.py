@@ -6,11 +6,11 @@ CSS=f'''@import url("{F}shippori-mincho/800.css");@import url("{F}zen-kaku-gothi
 .t{{position:absolute;left:50%;transform:translateX(-50%);background:#FBF8F3;border-top:5px solid #B79655;border-bottom:5px solid #B79655;padding:26px 46px 30px;text-align:center;white-space:nowrap;font:800 84px/1.32 "Shippori Mincho";letter-spacing:.01em}}
 .r{{color:#A9402A}}.s{{font:700 40px/1.5 "Zen Kaku Gothic New"}}'''
 T={'tag':'<div class="tag">池袋｜小顔矯正</div>',
-'1':('集合写真、<br>いつも後ろ',352,108),'2':('本当は、<br>前で写りたい',352,96),'3':('顔の大きさは、<br>骨だけとは限りません',352,84),
-'4':('耳の下に指。<br>奥歯を軽く噛む',352,92),'5':('ここが、噛む筋肉',362,92),'6':('Cogao堂は、ここと<br>頭の横を手でほぐす',352,82),
-'7':('変わる約束は、<br>できません',352,92),'7b':('だから、前と後を<br>写真で見比べる',352,86),'6b':('Cogao堂は、ここと<br><span class="r">頭の横</span>を手でほぐす',352,82),
+'1':('集合写真、<br>いつも後ろ',366,108),'2':('本当は、<br>前で写りたい',366,96),'3':('顔の大きさは、<br>骨だけとは限りません',366,84),
+'4':('耳の下に指。<br>奥歯を軽く噛む',366,92),'5':('ここが、噛む筋肉',366,92),'6':('Cogao堂は、ここと<br>頭の横を手でほぐす',366,82),
+'7':('施術の前と後を、',366,92),'7b':('施術の前と後を、<br>写真で見比べる',366,92),'6b':('Cogao堂は、ここと<br><span class="r">頭の横</span>を手でほぐす',366,82),
 '8':('<div class="s">初回</div><span class="r" style="font-size:190px;line-height:1.05">1,980<span style="font-size:80px">円</span></span><div class="s">税込</div><div class="s" style="border-top:2px dotted #CDB987;margin-top:16px;padding-top:12px;font-size:36px">通常9,800円（税込）</div>',560,84),
-'9':('空いている日は、<br>プロフィールから',352,86)}
+'9':('空いている日は、<br>プロフィールから',366,86)}
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');g=b.new_page(viewport={'width':1080,'height':1920})
     for k,v in T.items():
